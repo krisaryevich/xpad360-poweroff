@@ -8,7 +8,7 @@ endif()
 
 project ("xpad360-poweroff")
 
-add_executable (xpad360-poweroff WIN32 "src/WinMain.cpp")
+add_executable (xpad360-poweroff WIN32 "src/WinMain.cpp" "src/XInputLoader.cpp")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET xpad360-poweroff PROPERTY CXX_STANDARD 20)
