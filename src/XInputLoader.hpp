@@ -1,8 +1,7 @@
 #pragma once
 
-#include <stdexcept>
+#include "Common.hpp"
 
-#include "Windows.h"
 #include "XInput.h"
 
 #define XINPUT_GAMEPAD_GUIDE                0x0400

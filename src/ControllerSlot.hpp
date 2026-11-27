@@ -1,11 +1,10 @@
 #pragma once
 
-#include <memory>
 #include <mutex>
 #include <chrono>
 
+#include "Common.hpp"
 #include "XInputLoader.hpp"
-#include "Config.hpp"
 
 class ControllerSlot {
 public:

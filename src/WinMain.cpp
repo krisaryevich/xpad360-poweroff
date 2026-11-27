@@ -1,13 +1,11 @@
-#include "Windows.h"
+#include "Common.hpp"
+
 #include "XInputLoader.hpp"
 #include "ControllerSlot.hpp"
 
 int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
 	Config cfg;
-	cfg.pollIntervalMs = 200;
-	cfg.idlePollIntervalMs = 1000;
-	cfg.holdIntervalMs = 1000;
 
 	int error_code = 0;
 
@@ -29,7 +27,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 		MessageBoxA(
 			NULL,
 			error.what(),
-			"xpad360-poweroff",
+			APPLICATION_NAMEA,
 			MB_OK | MB_ICONERROR
 		);
 		error_code = 1;
