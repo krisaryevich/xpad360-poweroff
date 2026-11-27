@@ -20,7 +20,7 @@ public:
 protected:
 	DWORD m_index{};
 
-	bool m_connected{};
+	bool m_connected{true};
 	bool m_guideDown{};
 
 	std::chrono::steady_clock::time_point m_pressedAt{};
