@@ -3,6 +3,7 @@
 #include "XInputLoader.hpp"
 #include "ControllerSlot.hpp"
 #include "Window.hpp"
+#include "TrayIcon.hpp"
 
 int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
@@ -27,6 +28,9 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 			throw std::runtime_error("CreateTimerQueue failure");
 
 		Window window(hInstance);
+
+		std::shared_ptr<TrayIcon> trayIcon = std::make_shared<TrayIcon>(window.GetHWND());
+		window.RegisterWndProcHandler(trayIcon);
 
 		ControllerSlot slot0(0, timerQueue, xinputLoader, cfg);
 		ControllerSlot slot1(1, timerQueue, xinputLoader, cfg);

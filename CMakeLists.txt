@@ -13,6 +13,7 @@ add_executable (xpad360-poweroff WIN32
 	"src/XInputLoader.cpp"
 	"src/ControllerSlot.cpp"
 	"src/Window.cpp"
+	"src/TrayIcon.cpp"
 )
 if(MSVC)
 	target_compile_options(xpad360-poweroff PRIVATE /utf-8)
