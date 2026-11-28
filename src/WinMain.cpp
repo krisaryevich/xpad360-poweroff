@@ -8,6 +8,17 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 {
 	Config cfg;
 
+	HANDLE mutex = CreateMutexW(nullptr, TRUE, L"Local\\xpad360-poweroff");
+	if (GetLastError() == ERROR_ALREADY_EXISTS) {
+		MessageBoxA(
+			NULL,
+			"The application is already running",
+			APPLICATION_NAMEA,
+			MB_OK | MB_ICONERROR
+		);
+		return 1;
+	}
+
 	try {
 		std::shared_ptr<XInputLoader> xinputLoader = std::make_shared<XInputLoader>();
 
