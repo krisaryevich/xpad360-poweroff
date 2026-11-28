@@ -14,6 +14,7 @@ add_executable (xpad360-poweroff WIN32
 	"src/ControllerSlot.cpp"
 	"src/Window.cpp"
 	"src/TrayIcon.cpp"
+	"src/DeviceArrivalWatcher.cpp"
 )
 if(MSVC)
 	target_compile_options(xpad360-poweroff PRIVATE /utf-8)

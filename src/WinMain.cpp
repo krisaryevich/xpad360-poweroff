@@ -4,6 +4,9 @@
 #include "ControllerSlot.hpp"
 #include "Window.hpp"
 #include "TrayIcon.hpp"
+#include "DeviceArrivalWatcher.hpp"
+
+constexpr GUID deviceHid{ 0x4D1E55B2, 0xF16F, 0x11CF, { 0x88,0xCB,0x00,0x11,0x11,0x00,0x00,0x30 } };
 
 int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
