@@ -2,12 +2,11 @@
 
 #include "XInputLoader.hpp"
 #include "ControllerSlot.hpp"
+#include "Window.hpp"
 
 int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
 	Config cfg;
-
-	int error_code = 0;
 
 	try {
 		std::shared_ptr<XInputLoader> xinputLoader = std::make_shared<XInputLoader>();
@@ -16,22 +15,24 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 		if (!timerQueue)
 			throw std::runtime_error("CreateTimerQueue failure");
 
+		Window window(hInstance);
+
 		ControllerSlot slot0(0, timerQueue, xinputLoader, cfg);
 		ControllerSlot slot1(1, timerQueue, xinputLoader, cfg);
 		ControllerSlot slot2(2, timerQueue, xinputLoader, cfg);
 		ControllerSlot slot3(3, timerQueue, xinputLoader, cfg);
 
-		Sleep(INFINITE);
+		while (window.PumpMessages());
 	}
-	catch (const std::runtime_error& error) {
+	catch (const std::exception& error) {
 		MessageBoxA(
 			NULL,
 			error.what(),
 			APPLICATION_NAMEA,
 			MB_OK | MB_ICONERROR
 		);
-		error_code = 1;
+		return 1;
 	}
 
-	return error_code;
+	return 0;
 }

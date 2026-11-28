@@ -12,9 +12,15 @@ add_executable (xpad360-poweroff WIN32
 	"src/WinMain.cpp"
 	"src/XInputLoader.cpp"
 	"src/ControllerSlot.cpp"
+	"src/Window.cpp"
 )
+if(MSVC)
+	target_compile_options(xpad360-poweroff PRIVATE /utf-8)
+endif()
 
-target_link_libraries(xpad360-poweroff)
+add_compile_definitions(UNICODE)
+
+target_link_libraries(xpad360-poweroff shell32)
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET xpad360-poweroff PROPERTY CXX_STANDARD 20)
