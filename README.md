@@ -9,8 +9,9 @@ Windows has no such feature out of the box: the controller stays on until its ba
 - Hold the Guide button for a configurable time to power off the controller
 - Supports all four XInput slots at once
 - Runs quietly in the system tray (Exit from the context menu)
-- Low overhead: connected controllers are polled often, empty slots rarely
-- Reacts to device arrival notifications to detect newly connected controllers faster
+- Low overhead: connected controllers are polled often, empty slots are not polled at all
+- Zero idle cost: with no controllers connected the program does no work at all
+- Detects newly connected controllers through device arrival notifications
 - Single instance only
 - Restores its tray icon after Explorer restarts
 
@@ -24,6 +25,8 @@ The program loads the system `xinput1_4.dll` (falling back to `xinput1_3.dll`) a
 | 103     | `XInputPowerOffController`  | Turns off a wireless controller by user index            |
 
 Each controller slot has its own timer-queue timers: a periodic poll timer and a one-shot hold timer that fires after the Guide button has been held long enough.
+
+Polling only runs while a controller is connected. A slot with no controller is not polled at all; when Windows reports that a new device has arrived, the program rescans the slots and starts polling the ones that became active. When a controller disconnects, polling for its slot stops again.
 
 ## Requirements
 
