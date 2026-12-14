@@ -29,12 +29,12 @@ jobs:
 
       - name: Rename
         shell: pwsh
-        run: Copy-Item build\Release\xpad360-poweroff.exe xpad360-poweroff-${{ matrix.cmake_arch }}.exe
+        run: Copy-Item build\Release\xpad360-poweroff.exe xpad360-poweroff-${{ matrix.arch }}.exe
 
       - uses: actions/upload-artifact@v4
         with:
-          name: exe-${{ matrix.cmake_arch }}
-          path: xpad360-poweroff-${{ matrix.cmake_arch }}.exe
+          name: exe-${{ matrix.arch }}
+          path: xpad360-poweroff-${{ matrix.arch }}.exe
 
   release:
     needs: build
