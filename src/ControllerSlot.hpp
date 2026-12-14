@@ -10,12 +10,16 @@ class ControllerSlot {
 public:
 	ControllerSlot(DWORD index, HANDLE timerQueue, std::shared_ptr<XInputLoader> xil, Config cfg);
 	~ControllerSlot();
+	ControllerSlot(const ControllerSlot&) = delete;
+	ControllerSlot& operator=(const ControllerSlot&) = delete;
 
 	static VOID CALLBACK PollThunk(PVOID p, BOOLEAN);
 	static VOID CALLBACK HoldThunk(PVOID p, BOOLEAN);
 
 	void OnPoll();
 	void OnHold();
+
+	bool IsConnected();
 
 protected:
 	DWORD m_index{};

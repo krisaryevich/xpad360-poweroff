@@ -5,6 +5,7 @@
 #include "Window.hpp"
 #include "TrayIcon.hpp"
 #include "DeviceArrivalWatcher.hpp"
+#include "ControllerManager.hpp"
 
 constexpr GUID deviceHid{ 0x4D1E55B2, 0xF16F, 0x11CF, { 0x88,0xCB,0x00,0x11,0x11,0x00,0x00,0x30 } };
 
@@ -35,10 +36,12 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 		std::shared_ptr<TrayIcon> trayIcon = std::make_shared<TrayIcon>(window.GetHWND());
 		window.RegisterWndProcHandler(trayIcon);
 
-		ControllerSlot slot0(0, timerQueue, xinputLoader, cfg);
-		ControllerSlot slot1(1, timerQueue, xinputLoader, cfg);
-		ControllerSlot slot2(2, timerQueue, xinputLoader, cfg);
-		ControllerSlot slot3(3, timerQueue, xinputLoader, cfg);
+		ControllerManager controllerManager(timerQueue, xinputLoader, cfg);
+
+		std::shared_ptr<DeviceArrivalWatcher> deviceArrivalWatcher = std::make_shared<DeviceArrivalWatcher>(
+			deviceHid, window.GetHWND(), static_cast<DeviceArrivalWatcher::Callback>(ControllerManager::OnChangeThunk), &controllerManager
+		);
+		window.RegisterWndProcHandler(deviceArrivalWatcher);
 
 		while (window.PumpMessages());
 	}
@@ -51,6 +54,8 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 		);
 		return 1;
 	}
+
+	CloseHandle(mutex);
 
 	return 0;
 }

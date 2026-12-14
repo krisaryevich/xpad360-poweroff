@@ -16,10 +16,8 @@
 
 #define POLL_INTERVAL_MS 200
 #define HOLD_INTERVAL_MS 1000
-#define IDLE_POLL_INTERVAL_MS 1000
 
 struct Config {
 	UINT pollIntervalMs{ POLL_INTERVAL_MS };
 	UINT holdIntervalMs{ HOLD_INTERVAL_MS };
-	UINT idlePollIntervalMs{ IDLE_POLL_INTERVAL_MS };
 };

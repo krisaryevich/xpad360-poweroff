@@ -2,14 +2,23 @@
 
 ControllerSlot::ControllerSlot(DWORD index, HANDLE timerQueue, std::shared_ptr<XInputLoader> xil, Config cfg) : m_index(index), m_timerQueue(timerQueue), m_xil(std::move(xil)), m_cfg(cfg)
 {
-	if (!CreateTimerQueueTimer(&m_pollTimer, m_timerQueue, &PollThunk, this, 0, m_cfg.pollIntervalMs, WT_EXECUTEDEFAULT))
+	if (!CreateTimerQueueTimer(&m_pollTimer, m_timerQueue, &PollThunk, this, 50, m_cfg.pollIntervalMs, WT_EXECUTEDEFAULT))
 		throw std::runtime_error("CreateTimerQueueTimer failure");
 }
 ControllerSlot::~ControllerSlot()
 {
-	DeleteTimerQueueTimer(m_timerQueue, m_pollTimer, INVALID_HANDLE_VALUE);
-	if (m_holdTimer)
-		DeleteTimerQueueTimer(m_timerQueue, m_holdTimer, INVALID_HANDLE_VALUE);
+	if (m_pollTimer) {
+		while (!DeleteTimerQueueTimer(m_timerQueue, m_pollTimer, nullptr)) {
+			DWORD result = GetLastError();
+			if (result == ERROR_IO_PENDING) break;
+		};
+	}
+	if (m_holdTimer) {
+		while (!DeleteTimerQueueTimer(m_timerQueue, m_holdTimer, nullptr)) {
+			DWORD result = GetLastError();
+			if (result == ERROR_IO_PENDING) break;
+		};
+	}
 }
 
 VOID CALLBACK ControllerSlot::PollThunk(PVOID p, BOOLEAN)
@@ -32,7 +41,15 @@ void ControllerSlot::OnPoll()
 
 	if (connected != m_connected) {
 		m_connected = connected;
-		ChangeTimerQueueTimer(m_timerQueue, m_pollTimer, 0, connected ? m_cfg.pollIntervalMs : m_cfg.idlePollIntervalMs);
+		if (connected)
+			CreateTimerQueueTimer(&m_pollTimer, m_timerQueue, &PollThunk, this, m_cfg.pollIntervalMs, m_cfg.pollIntervalMs, WT_EXECUTEDEFAULT);
+		else {
+			while (!DeleteTimerQueueTimer(m_timerQueue, m_pollTimer, nullptr)) {
+				DWORD result = GetLastError();
+				if (result == ERROR_IO_PENDING) break;
+			};
+			m_pollTimer = nullptr;
+		}
 	}
 
 	if (guide && !m_guideDown) {
@@ -43,7 +60,10 @@ void ControllerSlot::OnPoll()
 	else if (!guide && m_guideDown) {
 		m_guideDown = false;
 		if (m_holdTimer) {
-			DeleteTimerQueueTimer(m_timerQueue, m_holdTimer, nullptr);
+			while (!DeleteTimerQueueTimer(m_timerQueue, m_holdTimer, nullptr)) {
+				DWORD result = GetLastError();
+				if (result == ERROR_IO_PENDING) break;
+			};
 			m_holdTimer = nullptr;
 		}
 	}
@@ -54,7 +74,11 @@ void ControllerSlot::OnHold()
 
 	if (!m_guideDown)
 		return;
-	m_guideDown = false;
 
 	m_xil->XInputPowerOffController(m_index);
+}
+
+bool ControllerSlot::IsConnected()
+{
+	return m_connected;
 }
